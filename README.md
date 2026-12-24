@@ -4,7 +4,9 @@
 
 The Solo Passenger brings trip routes, destination histories and travel statistics into one responsive map-based experience. A public atlas invites visitors to explore routes, while an authenticated owner workspace controls which travel records and location details are published.
 
-[Explore the live website](https://the-solo-passenger.pages.dev/) · [Deployment guide](DEPLOYMENT_GUIDE.md)
+**Live website:** [the-solo-passenger.pages.dev](https://the-solo-passenger.pages.dev/)
+
+[Deployment guide](DEPLOYMENT_GUIDE.md)
 
 ## Features
 
