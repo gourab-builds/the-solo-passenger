@@ -101,8 +101,11 @@ Build and test the project, then deploy only the static output and Pages Functio
 ```bash
 npm run build
 npm test
-npx wrangler@4 pages deploy dist --project-name YOUR_PROJECT_NAME --branch main
+DEPLOY_DIR=$(npm run --silent prepare:deploy)
+npx wrangler@4 pages deploy "$DEPLOY_DIR" --project-name YOUR_PROJECT_NAME --branch main
 ```
+
+The staging step creates a fresh ignored deployment directory containing only approved runtime assets, rejects unexpected configuration fields and scans textual assets for common credential formats. Do not upload the entire editable source directory.
 
 See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for the full database, authentication, hosting, Turnstile and email setup.
 

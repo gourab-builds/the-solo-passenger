@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {onRequestGet,onRequestPost} from '../functions/api/contact.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {handleContactGet as onRequestGet,handleContactPost as onRequestPost} from '../functions/api/contact.js';
 const env={CONTACT_SUPABASE_URL:'https://sample.supabase.co',CONTACT_SUPABASE_SECRET:'sb_secret_testonly',TURNSTILE_SECRET:'mock',TURNSTILE_SITE_KEY:'mock',CONTACT_RATE_SECRET:'x'.repeat(40)};
 const request=(body,origin='https://example.pages.dev')=>new Request('https://example.pages.dev/api/contact',{method:'POST',headers:{'Origin':origin,'Content-Type':'application/json','CF-Connecting-IP':'127.0.0.1'},body:JSON.stringify(body)});
 const body={name:'Test User',email:'test@example.com',subject:'Test',message:'This is only a test.',token:'mock',_honey:''};

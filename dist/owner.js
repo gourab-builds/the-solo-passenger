@@ -5,8 +5,8 @@ const ownerRoute=()=>location.pathname==='/admin' || location.pathname==='/admin
 const copyData=x=>structuredClone(x);
 function cleanSnapshot(raw) {
  const obj=raw&&typeof raw==='object'?raw:{};
- const safeSocial={...socialDefault};for(const [k,v] of Object.entries(obj.socials||{}))if(typeof v==='string'||k==='socialSchema')safeSocial[k]=v;
- for(const [k,hosts] of [['x',xHosts],['instagram',instaHosts],['youtube',ytHosts],['instagramPost',instaHosts],['youtubeVideo',ytHosts],['xAvatar',null],['xBanner',null]]) {
+ const safeSocial={...socialDefault};for(const k of Object.keys(socialDefault)){const v=obj.socials?.[k];if(typeof v==='string'&&k!=='socialSchema')safeSocial[k]=v.slice(0,k==='xBio'?5000:2048);}
+ for(const [k,hosts] of [['x',xHosts],['xPost',xHosts],['instagram',instaHosts],['youtube',ytHosts],['instagramPost',instaHosts],['youtubeVideo',ytHosts],['xAvatar',null],['xBanner',null]]) {
    if(safeSocial[k])safeSocial[k]=socialSafe(safeSocial[k],hosts)||'';
  }
  const l={...seed.location,...obj.location};

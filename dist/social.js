@@ -6,7 +6,7 @@ const socialDefault={
  xPost:'https://x.com/GourabAlive/status/2135837852743397652',instagramPost:'',youtubeVideo:'',xAvatar:'',xBanner:'',xBio:'',socialSchema:3
 };
 function socialSafe(url,hosts){
- try {const u=new URL(String(url||'').trim());if(u.protocol!=='https:')return '';if(hosts&&!hosts.includes(u.hostname.toLowerCase()))return '';return u.href}catch(e){return ''}
+ try {const u=new URL(String(url||'').trim());if(u.protocol!=='https:'||u.username||u.password||u.port)return '';if(hosts&&!hosts.includes(u.hostname.toLowerCase()))return '';return u.href}catch(e){return ''}
 }
 const xHosts=['x.com','www.x.com','twitter.com','www.twitter.com'];
 const instaHosts=['instagram.com','www.instagram.com'];

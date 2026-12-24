@@ -1,8 +1,18 @@
-const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const responseHeaders={
+ 'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+ 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+ 'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Strict-Transport-Security':'max-age=31536000',
+ 'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+};
+const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...responseHeaders,...extra}});
 const trim=v=>typeof v==='string'?v.trim():'';
-const emailOk=v=>v.length<=160&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&!/[\r\n]/.test(v);
+// One ordinary mailbox, never a recipient list, display name or control characters.
+const emailOk=v=>typeof v==='string'&&v.length<=160&&/^[^\s@,;:<>()[\]"\\]+@[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?\.[a-zA-Z0-9-]+$/.test(v)&&!/[\x00-\x1f\x7f]/.test(v);
+const hasControl=v=>/[\x00-\x1f\x7f]/.test(v);
+const hasMessageControl=v=>/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
 async function boundedJSON(request){
  if(!request.body)throw Error('empty');
+ const declared=request.headers.get('Content-Length');if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>12000))throw Error('large');
  const reader=request.body.getReader();let size=0,chunks=[];
  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>12000){await reader.cancel();throw Error('large');}chunks.push(value);}
  const bytes=new Uint8Array(size);let n=0;for(const c of chunks){bytes.set(c,n);n+=c.length;}return JSON.parse(new TextDecoder().decode(bytes));
@@ -26,18 +36,24 @@ async function forwardGoogle(env,url,fields){
  if(!response.ok)return false;
  const result=await response.json();return result?.ok===true;
 }
-export function onRequestGet({env}){return json({enabled:Boolean(config(env)),siteKey:config(env)?env.TURNSTILE_SITE_KEY||'':''});}
-export async function onRequestPost({request,env}){
+export function handleContactGet({env}){const enabled=Boolean(config(env)&&env.TURNSTILE_SITE_KEY);return json({enabled,siteKey:enabled?env.TURNSTILE_SITE_KEY:''});}
+// A method without an explicit handler must not fall through to the static site.
+export function onRequest(context){
+ if(context?.request?.method==='GET')return handleContactGet(context);
+ if(context?.request?.method==='POST')return handleContactPost(context);
+ return json({error:'Method not allowed.'},405,{'Allow':'GET, POST'});
+}
+export async function handleContactPost({request,env}){
  const base=config(env);if(!base||!env.TURNSTILE_SITE_KEY)return json({error:'Contact is not configured.'},503);
- if(request.headers.get('Origin')!==new URL(request.url).origin||!request.headers.get('Content-Type')?.includes('application/json'))return json({error:'Invalid request.'},403);
+ if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return json({error:'Invalid request.'},403);
  let v;try{v=await boundedJSON(request)}catch{return json({error:'Invalid or oversized form.'},400);}
  const name=trim(v?.name),email=trim(v?.email),subject=trim(v?.subject),message=trim(v?.message),token=trim(v?.token);
- if(trim(v?._honey)||!name||name.length>80||!emailOk(email)||subject.length>120||message.length<10||message.length>2000||!token||token.length>2048)return json({error:'Check the form and complete verification.'},400);
+ if(!v||typeof v!=='object'||Array.isArray(v)||v._honey!==undefined&&v._honey!==''||!name||name.length>80||hasControl(name)||!emailOk(email)||subject.length>120||hasControl(subject)||message.length<10||message.length>2000||hasMessageControl(message)||!token||token.length>2048||hasControl(token))return json({error:'Check the form and complete verification.'},400);
  try{
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';
   const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:ip}),signal:AbortSignal.timeout(10000)});
   const challenge=await verify.json();
-  if(!verify.ok||!challenge.success||challenge.hostname!==new URL(request.url).hostname||challenge.action!=='contact')return json({error:'Verification expired or invalid. Please try again.'},400);
+  if(!verify.ok||challenge?.success!==true||challenge.hostname!==new URL(request.url).hostname||challenge.action!=='contact')return json({error:'Verification expired or invalid. Please try again.'},400);
   const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(env.CONTACT_RATE_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const mac=await crypto.subtle.sign('HMAC',key,enc.encode(ip));
   const tag=[...new Uint8Array(mac)].map(n=>n.toString(16).padStart(2,'0')).join('');

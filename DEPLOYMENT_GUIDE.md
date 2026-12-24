@@ -94,12 +94,13 @@ You can use the free subdomain without buying a domain. The CLI method is recomm
    ```sh
    npx wrangler@4 pages project create the-solo-passenger --production-branch main
    npm run build
-   npx wrangler@4 pages deploy dist --project-name the-solo-passenger --branch main
+   DEPLOY_DIR=$(npm run --silent prepare:deploy)
+   npx wrangler@4 pages deploy "$DEPLOY_DIR" --project-name the-solo-passenger --branch main
    ```
    If Wrangler prompts for a project or account, select your free project. Run deployment **from this project's root**, not from inside dist; Wrangler will discover functions/api/contact.js. The CLI gives your real URL, normally https://the-solo-passenger.pages.dev (or your chosen name).
 4. In Supabase Authentication URL Configuration, set Site URL to the deployed HTTPS URL. Use only exact redirect URLs needed for your account recovery. The password/TOTP login itself does not depend on a redirect.
 5. Open the live URL in incognito. Check Atlas, Journeys, Passport, social links, mobile viewport and Owner access. The public website is readable without authentication; the owner dashboard exposes no draft until the authorized account has completed 2FA. The URL `/admin` is NOT a secret or security barrier.
-6. Do not paste your private reference artwork folder, database password, account credentials or draft backups into hosting. Deploy only dist and the Pages Functions compiled by Wrangler. For a public source repository, commit only reviewed files. Do not commit ignored local configuration, runtime secrets or backups. A fresh-clone build is intentionally unconfigured; populate its local configuration privately before deployment. Keep runtime secrets in Cloudflare settings, not Git.
+6. Do not paste your private reference artwork folder, database password, account credentials or draft backups into hosting. Use the allowlisted staging command above; do not upload the entire editable dist directory. Wrangler compiles the Pages Function from the project root. For a public source repository, commit only reviewed files. Do not commit ignored local configuration, runtime secrets or backups. A fresh-clone build is intentionally unconfigured; populate its local configuration privately before deployment. Keep runtime secrets in Cloudflare settings, not Git.
 
 For the first release leave contact disabled until Step 6 is complete. The site can display all published travel information without the contact service. No code changes or redeployment are required for ordinary travel updates after this initial setup.
 
@@ -123,7 +124,8 @@ Generate CONTACT_RATE_SECRET in Terminal: `openssl rand -hex 32`. Paste it into 
 4. In `dist/site-config.js`, set `contactEnabled: true`. Rebuild/redeploy:
    ```sh
    npm run build
-   npx wrangler@4 pages deploy dist --project-name the-solo-passenger --branch main
+   DEPLOY_DIR=$(npm run --silent prepare:deploy)
+   npx wrangler@4 pages deploy "$DEPLOY_DIR" --project-name the-solo-passenger --branch main
    ```
 5. Open the live contact form. Complete Turnstile yourself and submit a harmless test with your own reply address. After a successful request, the paper-plane flies and the message appears in Owner access → Contact inbox. Test in incognito that the owner inbox is inaccessible; do not try to defeat the CAPTCHA. If it fails, inspect production variables, hostname, Cloudflare function logs and Supabase schema. Never disable server verification.
 6. The server checks origin, body length, fields, CAPTCHA token, hostname/action, and limits submission to 5 per IP-derived HMAC per 24 hours and 100 messages overall per 24 hours. No raw IP is stored by the application; providers may process IPs independently. The inbox persists even if email delivery fails. The owner can delete messages. It is good practice to add a privacy notice with your actual retention policy and contact details before launch.
