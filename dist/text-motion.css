@@ -1,0 +1,40 @@
+/* Effect 7: individually weighted letters within a compact pointer radius.
+   Every character reserves its original width so local weight changes
+   cannot push headings or cards around the page. */
+[data-text-motion="weight"] {
+  --text-weight-base:650;
+  font-weight:var(--text-weight-base);
+}
+.location-card [data-text-motion="weight"] { --text-weight-base:620; }
+[data-text-motion="weight"] .weight-word { display:inline-block; white-space:nowrap; }
+[data-text-motion="weight"] .weight-letter {
+  display:inline-grid;
+  grid-template-columns:auto;
+  grid-template-rows:auto;
+  vertical-align:baseline;
+  font:inherit;
+  letter-spacing:inherit;
+}
+.weight-letter .weight-reserve,.weight-letter .weight-glyph {
+  grid-area:1/1;
+  font:inherit;
+  letter-spacing:inherit;
+  line-height:inherit;
+}
+.weight-letter .weight-reserve { visibility:hidden; }
+.weight-letter .weight-glyph { justify-self:start; font-weight:var(--glyph-weight,var(--text-weight-base)); }
+.weight-visual { font:inherit; letter-spacing:inherit; }
+[data-text-motion="outline"] { color:#f4fbff; -webkit-text-fill-color:currentColor; }
+/* The reference uses a fill which travels UP through an outlined glyph,
+   not simply an opacity fade between filled and outline versions. */
+[data-text-motion="outline"].outline-active {
+  background:linear-gradient(to top,#f4fbff 0%,#f4fbff var(--contact-fill,100%),transparent var(--contact-fill,100%),transparent 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:var(--contact-stroke,1.05px) #b3efeb;
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-text-motion] { animation:none!important; transition:none!important; }
+  [data-text-motion="outline"].outline-active { background:none; -webkit-text-fill-color:currentColor; -webkit-text-stroke:0; }
+}

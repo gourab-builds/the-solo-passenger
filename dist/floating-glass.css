@@ -1,0 +1,106 @@
+/* Floating social glass: edge lighting, diffused colour and a stable pointer-responsive tilt, smooth lift and optical sheen. */
+.social-grid {
+  position: relative;
+  isolation: isolate;
+  gap: 21px;
+}
+.social-grid::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -22px -14px -30px;
+  border-radius: 40px;
+  background:
+    radial-gradient(ellipse at 14% 58%, #4bc6e31e, transparent 57%),
+    radial-gradient(ellipse at 55% 38%, #b77dcd18, transparent 48%),
+    radial-gradient(ellipse at 91% 48%, #f18e9f16, transparent 50%);
+  filter: blur(16px);
+}
+.social-card-hit {
+  position: relative; display: flex; min-width: 0;
+}
+.social-card {
+  flex: 1;
+  --glass-rgb: 161 220 244;
+  --glass-x: 50%;
+  --glass-y: 25%;
+  --glass-rx: 0deg;
+  --glass-ry: 0deg;
+  --glass-lift: 0px;
+  --glass-scale: 1;
+  isolation: isolate;
+  border: 1px solid rgb(var(--glass-rgb) / .22);
+  background:
+    radial-gradient(ellipse at 9% 0%, rgb(var(--glass-rgb) / .15), transparent 60%),
+    linear-gradient(145deg, #b4d2e319, #49658210 68%, #b9d7e708);
+  backdrop-filter: blur(26px) saturate(125%);
+  box-shadow: inset 0 1px 1px #fff2, inset 0 -1px 1px #ffffff08,
+    0 15px 27px #0003, 0 34px 65px #0004;
+  transition: box-shadow .38s ease, border-color .38s ease;
+  transform-origin: center;
+}
+.social-x { --glass-rgb: 141 224 247; }
+.social-instagram { --glass-rgb: 227 165 223; }
+.social-youtube { --glass-rgb: 255 161 173; }
+.social-card::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .34;
+  background: radial-gradient(ellipse 82% 48% at var(--glass-x) var(--glass-y),
+    rgb(var(--glass-rgb) / .26), transparent 72%);
+  transition: opacity .36s ease;
+}
+.social-card::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 1px #f2fcff36, inset 0 -1px 0 rgb(var(--glass-rgb) / .11);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Extend the stationary hit-area to cover the stronger perspective motion,
+     while preserving the visible card dimensions and spacing. */
+  .social-card-hit { padding:30px 20px 12px; margin:-26px -20px -12px; }
+  .social-card-hit:has(.social-card.is-floating) { z-index: 2; }
+  .social-card {
+    transform: perspective(1600px) translate3d(0,var(--glass-lift),0)
+      rotateX(var(--glass-rx)) rotateY(var(--glass-ry)) scale(var(--glass-scale));
+  }
+  .social-card.is-floating {
+    z-index: 6;
+    border-color: rgb(var(--glass-rgb) / .62);
+    box-shadow: inset 0 1px 1px #fff5, inset 0 0 22px rgb(var(--glass-rgb) / .06),
+      0 25px 46px #0006, 0 12px 38px rgb(var(--glass-rgb) / .14);
+  }
+  .social-card.is-floating::before { opacity: .83; }
+}
+.social-card:focus-within {
+  border-color: rgb(var(--glass-rgb) / .52);
+}
+@media (max-width:680px) {
+  .social-grid { gap: 16px; }
+  .social-grid::before { inset: -8px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-card, .social-card::before { transition: none; }
+  .social-card.is-floating { transform: none; }
+}
+
+.social-card .social-buttons { position:relative; z-index:5; }
+.social-card .social-buttons a { pointer-events:auto; touch-action:manipulation; }
+
+/* The CTA never changes hit-box geometry, including during press. */
+.social-card .social-buttons .button:active { transform: none; }
+@media (max-width:1100px) { .social-card-hit-x { grid-column:1/-1; } }
+@media (max-width:680px) { .social-card-hit-x { grid-column:auto; } }
+
+@media (max-width:1100px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .social-card-hit-x { padding-inline:42px; margin-inline:-42px; }
+}

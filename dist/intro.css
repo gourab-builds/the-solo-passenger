@@ -1,0 +1,204 @@
+/* The Solo Passenger — gentle airport-inspired arrival sequence.
+   Effects use opacity, transform and clipping; no layout-shifting reveals. */
+
+/* Each glass lens is rendered at its real segment width. A modest relative
+   scale during drag preserves the round ends at every viewport size. */
+.header .nav #liquid-nav {
+  width: clamp(300px,30vw,356px);
+  max-width: 100%;
+  min-width: 0;
+  justify-content: stretch;
+  padding: 5px;
+  gap: 3px;
+}
+.header .nav #liquid-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 11px;
+  line-height: 1.25;
+}
+#liquid-nav .liquid-lens {
+  border-radius:999px;
+  background:
+    radial-gradient(ellipse at 45% 0%,#e8f8ff39,transparent 58%),
+    linear-gradient(155deg,#c9e5f636,#86b8d01b 65%,#bfd9ed22);
+  border:1px solid #d8f2ff56;
+  box-shadow:inset 0 1px 2px #f5fcff49,inset 0 -1px 2px #a5ddf52b,0 4px 12px #020b1e58;
+}
+#liquid-nav .liquid-lens::before {
+  inset: 1px;
+  border-radius: inherit;
+  background:linear-gradient(130deg,#ffffff14,transparent 65%);
+}
+#liquid-nav .liquid-lens::after {
+  inset:2px 12px 60%;
+  border-top-color:#f7ffff30;
+}
+#liquid-nav[data-grabbing="true"] .liquid-lens {
+  border-color:#e5f8ffa0;
+  box-shadow:inset 0 1px 2px #fff7,inset 0 -1px 3px #abecff4d,0 7px 18px #020b1e65;
+}
+@media (min-width:681px) and (max-width:1120px) {
+  .header .nav #liquid-nav { width: min(100%, 410px); justify-self: start; }
+  .header .nav #liquid-nav button { min-height:44px; }
+}
+@media(max-width:680px) {
+  .header .nav #liquid-nav { width:100%; padding:4px; gap:1px; }
+  .header .nav #liquid-nav button { padding:7px 3px; min-height:44px; }
+}
+
+/* Baseline is fully visible. Entrance styles apply only to the fresh view. */
+.horizon h1 .intro-hero-line {
+  display: block;
+  position: relative;
+  color: #f2faff;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  overflow: visible;
+}
+.horizon h1 .intro-line-text {
+  display: block;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  background:none;
+}
+.horizon h1 .intro-accent-line .intro-line-text {
+  background:linear-gradient(118deg,#efffff 3%,#9bd9d3 50%,#81accb 95%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.horizon h1 .intro-accent-line::after {
+  content:attr(data-outline);
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  -webkit-text-stroke:1.4px #b8f6ed;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  opacity:0;
+}
+.intro-decode { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; white-space:nowrap; }
+.traveller-byline .intro-flap { font-variant-numeric:tabular-nums; white-space:normal; }
+.intro-flap .flap-word { display:inline-block; white-space:nowrap; }
+.intro-flap .flap-letter {
+  display:inline-block;
+  transform-origin:50% 50%;
+  backface-visibility:hidden;
+  perspective:280px;
+  min-width:0;
+}
+.intro-orbit {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+  z-index:2;
+  transform-origin:center;
+  fill:#d6f8f5a8;
+}
+.intro-orbit text {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:8.8px;
+  letter-spacing:2.3px;
+  font-weight:600;
+}
+@keyframes intro-masthead { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:none; } }
+@keyframes intro-fade { from { opacity:0; transform:translateY(11px); } to { opacity:1; transform:none; } }
+@keyframes intro-flip {
+  0% { opacity:0; transform:perspective(260px) rotateX(-88deg) translateY(-3px); filter:brightness(.7); }
+  42% { opacity:1; transform:perspective(260px) rotateX(21deg); filter:brightness(1.25); }
+  72% { transform:perspective(260px) rotateX(-5deg); filter:brightness(1.05); }
+  100% { opacity:1; transform:none; filter:none; }
+}
+@keyframes intro-mask-rise {
+  from { opacity:.15; clip-path:inset(100% -12% -13% -12%); transform:translateY(.78em); }
+  to { opacity:1; clip-path:inset(-15% -12% -15% -12%); transform:none; }
+}
+@keyframes intro-weight {
+  from { opacity:.0; font-weight:280; letter-spacing:.45px; }
+  to { opacity:1; font-weight:550; letter-spacing:.1px; }
+}
+@keyframes intro-fill {
+  0%, 30% { opacity:0; }
+  100% { opacity:1; }
+}
+@keyframes intro-outline {
+  0% { opacity:0; } 20%,47% { opacity:1; } 100% { opacity:0; }
+}
+@keyframes intro-globe-arrival {
+  from { opacity:0; transform:scale(.90) translateY(8px); }
+  to { opacity:1; transform:none; }
+}
+@keyframes intro-orbit-arrival {
+  from { opacity:0; transform:rotate(-19deg); }
+  to { opacity:1; transform:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body.first-arrival .header { animation:intro-masthead .62s cubic-bezier(.19,1,.22,1) both; }
+  body.first-arrival .demo-strip { animation:intro-fade .55s .10s ease both; }
+  .intro-arrival .edition { animation:intro-fade .48s .08s cubic-bezier(.2,.8,.2,1) both; }
+  .intro-arrival .intro-flap .flap-letter {
+    animation:intro-flip .80s calc(.10s + var(--flap-index,0)*.063s) cubic-bezier(.2,.76,.3,1) both;
+  }
+  .intro-arrival .traveller-byline .intro-weight {
+    animation:intro-weight 1.16s .35s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .intro-arrival h1 .intro-hero-line {
+    animation:intro-mask-rise 1.06s .22s cubic-bezier(.16,.85,.24,1) both;
+  }
+  .intro-arrival h1 .intro-accent-line { animation-delay:.40s; }
+  .intro-arrival h1 .intro-accent-line .intro-line-text { animation:intro-fill 1.32s .68s ease-out both; }
+  .intro-arrival h1 .intro-accent-line::after { animation:intro-outline 1.34s .53s ease both; }
+  .intro-arrival .horizon-copy > .sub { animation:intro-fade .84s 1.00s ease both; }
+  .intro-arrival .horizon-actions { animation:intro-fade .72s 1.05s ease both; }
+  .intro-arrival .hero-social { animation:intro-fade .70s 1.12s ease both; }
+  .intro-arrival .globe-stage { animation:intro-globe-arrival 1.24s .10s cubic-bezier(.16,.85,.22,1) both; }
+  .intro-arrival .intro-orbit { animation:intro-orbit-arrival 1.25s .60s cubic-bezier(.16,.8,.24,1) both; }
+  .intro-arrival .globe-glass.location { animation:intro-fade .92s .75s ease both; }
+  .intro-arrival .globe-glass.progress-label { animation:intro-fade .92s .92s ease both; }
+  .intro-arrival .globe-caption { animation:intro-fade .72s 1.05s ease both; }
+  .hero.intro-page-arrival .kicker { animation:intro-fade .65s ease both; }
+  .hero.intro-page-arrival h1 { animation:intro-mask-rise 1.15s .16s cubic-bezier(.16,.85,.24,1) both; }
+  .hero.intro-page-arrival .sub,.hero.intro-page-arrival .tag { animation:intro-fade .88s .60s ease both; }
+}
+@media(max-width:680px) {
+  .intro-orbit text { font-size:9.4px; letter-spacing:2px; }
+  .horizon h1 .intro-accent-line::after { -webkit-text-stroke:1px #b8f6ed; }
+  .intro-decode { font-size:clamp(10px,3vw,12px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .intro-arrival *, .intro-page-arrival * { animation:none!important; }
+}
+.traveller-byline .intro-flap span {
+  display: inline;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.traveller-byline .intro-flap .flap-word,
+.traveller-byline .intro-flap .flap-letter { display:inline-block; }
+.horizon h1 .intro-hero-line { line-height:inherit; }
+.intro-sr {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+
+/* Other pages receive their own arrival sequence, without replaying the
+   entire page for a change to a route, filter or owner form. */
+.intro-page-decode { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-page-reveal].text-page-reveal {
+    animation:intro-mask-rise .96s cubic-bezier(.16,.85,.24,1) both;
+  }
+}

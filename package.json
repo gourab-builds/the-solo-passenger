@@ -1,0 +1,21 @@
+{
+  "name": "the-solo-passenger",
+  "version": "1.0.0",
+  "description": "The Solo Passenger production travel atlas",
+  "scripts": {
+    "build": "node scripts/build-production.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/serve.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

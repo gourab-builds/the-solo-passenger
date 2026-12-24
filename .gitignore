@@ -1,0 +1,31 @@
+node_modules/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.log
+*.zip
+.DS_Store
+.local/
+
+# Private source references, local snapshots and private configuration
+private-reference/
+*.pem
+*.key
+*.p12
+*.pfx
+*.tar.gz
+
+# Local deployment values (generate from the checked-in example)
+dist/site-config.js
+# Generated files; npm run build recreates these from source
+dist/admin.html
+dist/supabase-client.js
+dist/*.bundle-*.js
+dist/*.bundle-*.css
+
+# Optional artwork supplied locally, not redistributed with source.
+dist/companion/chino-natural.webp
+dist/social/x-avatar.webp
+dist/social/x-banner.webp

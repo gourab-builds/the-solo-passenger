@@ -1,0 +1,104 @@
+/* Refined optical hover: illuminated glass, never underlined controls. */
+.header a.brand,
+.header a.brand:hover,
+.header a.brand:focus-visible,
+a.button,
+a.button:hover,
+a.button:focus-visible,
+.hero-social a,
+.hero-social a:hover,
+.hero-social a:focus-visible,
+.hero-social button,
+.hero-social button:hover,
+.hero-social button:focus-visible,
+.footer #socials a,
+.footer #socials a:hover,
+.footer #socials a:focus-visible {
+  text-decoration: none;
+}
+.header a.brand {
+  border-radius: 14px;
+  transition: color .24s ease, text-shadow .24s ease;
+}
+.header a.brand .brand-wordmark {
+  transition: color .26s ease, text-shadow .26s ease;
+}
+.header a.brand .logo {
+  transition: box-shadow .28s ease, filter .28s ease, text-shadow .28s ease;
+}
+.header a.brand .brand-flag {
+  transition: filter .26s ease, box-shadow .26s ease;
+}
+.button,
+.hero-social a,
+.hero-social button,
+.footer #socials a {
+  transition: color .24s ease, background-color .24s ease,
+              border-color .24s ease, box-shadow .28s ease,
+              text-shadow .28s ease, transform .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .header a.brand:hover .brand-wordmark {
+    color: #efffff;
+    text-shadow: 0 0 5px #e1ffff8c, 0 0 13px #86e4f45a;
+  }
+  .header a.brand:hover .logo {
+    filter: brightness(1.1);
+    box-shadow: inset 0 1px 2px #ffffff60, 0 0 20px #83e5e84d;
+    text-shadow: 0 0 5px #c3fff05e;
+  }
+  .header a.brand:hover .brand-flag {
+    filter: brightness(1.06);
+    box-shadow: 0 2px 7px #0005, 0 0 10px #daffeb35;
+  }
+  .button:not(:disabled):hover {
+    color: #f3ffff;
+    background-color: #b1eeef15;
+    border-color: #aff5ef8c;
+    box-shadow: inset 0 1px 1px #e5ffff27,
+                inset 0 0 22px #83dbe914,
+                0 0 18px #75d9e02b;
+  }
+  .button.primary:not(:disabled):hover {
+    color: #102f3b;
+    background-color: #ddfff5;
+    border-color: #eefffb;
+    box-shadow: inset 0 1px 2px #fff9, 0 0 22px #8ef1df55;
+  }
+  .button.danger:not(:disabled):hover {
+    color: #ffd3d5;
+    border-color: #ffb6bd80;
+    box-shadow: inset 0 1px 1px #ffe2e235, 0 0 16px #f18f922b;
+  }
+  .hero-social a:hover,
+  .hero-social button:hover,
+  .footer #socials a:hover {
+    color: #e2fff8;
+    text-shadow: 0 0 6px #a1f6df8a, 0 0 15px #78ebd75c;
+  }
+}
+.header a.brand:focus-visible .brand-wordmark {
+  color: #efffff;
+  text-shadow: 0 0 5px #e1ffff8c, 0 0 13px #86e4f45a;
+}
+.header a.brand:focus-visible .logo {
+  box-shadow: inset 0 1px 2px #ffffff60, 0 0 20px #83e5e84d;
+}
+.header a.brand:focus-visible,
+.button:focus-visible,
+.hero-social a:focus-visible,
+.hero-social button:focus-visible,
+.footer #socials a:focus-visible {
+  outline: 2px solid #b7faee;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header a.brand,
+  .header a.brand .brand-wordmark,
+  .header a.brand .logo,
+  .header a.brand .brand-flag,
+  .button, .hero-social a, .hero-social button, .footer #socials a {
+    transition: none;
+  }
+  .button:active { transform: none; }
+}

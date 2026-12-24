@@ -1,0 +1,24 @@
+/* Quiet, tabular numeric date/time readout; no additional glass card. */
+.header-right{display:flex;align-items:center;gap:19px;flex-shrink:0}
+.ist-clock{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:111px;flex:none;white-space:nowrap;color:#eaf7ff;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock-line{display:flex;align-items:baseline;gap:5px}
+#ist-digits{font:650 15px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.clock-period{font-size:10px;font-weight:700;color:#a9e5da;letter-spacing:.3px}
+.clock-date-line{display:flex;align-items:center;gap:7px;font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.1px;color:#adc6d5}
+.clock-zone{font-weight:750;color:#80c7c7;letter-spacing:.45px}
+@media(max-width:900px){.header-right{gap:11px}.nav .brand{gap:7px}.nav{gap:12px}}
+@media(max-width:680px){
+ .header .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding-top:10px;padding-bottom:10px}
+ .header-right{display:contents}
+ .nav .brand{grid-column:1;grid-row:1;min-width:0;justify-self:start}
+ .ist-clock{grid-column:2;grid-row:1;justify-self:end;min-width:0;gap:3px}
+ #ist-digits{font-size:14px}
+ .clock-date-line{font-size:10px}
+ .header .nav #liquid-nav{grid-column:1;grid-row:2;width:100%;min-width:0;gap:1px;padding:4px}
+ .header .nav #liquid-nav button{padding:8px 5px;min-height:40px;font-size:13px}
+ .nav .owner-toggle{grid-column:2;grid-row:2;justify-self:end;white-space:nowrap}
+}
+@media(max-width:360px){.header .nav{column-gap:7px}.header .nav #liquid-nav button{font-size:12px;padding:8px 4px}.nav .owner-toggle{padding:7px 9px;font-size:12px}}
+/* Preserve the glass navigation's true visual centre on wide screens. */
+@media(min-width:901px){.header .nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.header .nav .brand{justify-self:start}.header-right{justify-self:end}}
+@media(min-width:681px) and (max-width:900px){.header .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 15px;height:auto;padding-top:10px;padding-bottom:10px}.header-right{display:contents}.nav .brand{grid-column:1;grid-row:1;min-width:0;justify-self:start}.ist-clock{grid-column:2;grid-row:1;justify-self:end}.header .nav #liquid-nav{grid-column:1;grid-row:2;width:100%;min-width:0}.header .nav #liquid-nav button{flex:1;min-width:0}.nav .owner-toggle{grid-column:2;grid-row:2;justify-self:end;white-space:nowrap}}

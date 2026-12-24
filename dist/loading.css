@@ -1,0 +1,31 @@
+/* Lightweight, truthful arrival state. No forced minimum or artificial progress. */
+.arrival-loader {
+  --arrival-ink:#a6f4df;
+  min-height: clamp(330px,65svh,640px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:24px 0 44px;text-align:center;
+}
+.arrival-graphic {width:148px;height:148px;position:relative;display:grid;place-items:center;margin-bottom:17px;isolation:isolate;}
+.arrival-graphic::before {content:"";position:absolute;inset:-20px;border-radius:50%;z-index:-1;background:radial-gradient(circle,#9beede22,transparent 65%);filter:blur(12px);}
+.arrival-sphere {position:absolute;inset:23px;display:grid;place-items:center;border:1px solid #a6ead84a;border-radius:50%;background:radial-gradient(circle at 35% 22%,#75b6ca55,#16334a 72%);box-shadow:inset 0 1px 1px #fff4,0 15px 50px #020a1670}
+.arrival-sphere svg {position:absolute;width:100%;height:100%;stroke:#8fdfd352;stroke-width:.72;}
+.arrival-sphere strong {font:800 27px system-ui;color:#d0fff4;text-shadow:0 0 16px #8de8dd60;letter-spacing:-2px;z-index:1;}
+.arrival-orbit {position:absolute;inset:4px;border:1px dashed #a1d9e856;border-radius:50%;animation:arrival-flight 2.5s linear infinite;}
+.arrival-plane {position:absolute;width:29px;height:29px;right:6px;top:3px;transform:rotate(73deg);color:#cdfff1;filter:drop-shadow(0 0 7px #87f7dc90);}
+.arrival-kicker {font:700 11px ui-monospace,monospace;letter-spacing:3px;color:#8ebfce;}
+.arrival-loader h1 {font:650 clamp(26px,5vw,43px)/1.06 system-ui;letter-spacing:-.055em;margin:0;color:#edfaff;}
+.arrival-loader p {color:#96b4c7;font-size:14px;}
+.arrival-track {height:3px;width:120px;border-radius:99px;background:#bceaff18;overflow:hidden;margin-top:12px;}
+.arrival-track span {height:100%;width:45%;display:block;border-radius:99px;background:linear-gradient(90deg,transparent,#98f8e2,transparent);animation:arrival-track 1.45s ease-in-out infinite;}
+@keyframes arrival-flight {to{transform:rotate(360deg)}}
+@keyframes arrival-track {0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
+.map-loading {
+  position:absolute;inset:0 0 31px;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;
+  background:radial-gradient(ellipse,#244b6056,transparent 75%);color:#b8d9e6;font-size:14px;z-index:2;pointer-events:none;
+}
+.map-loading[hidden],.map-retry[hidden]{display:none!important;}
+.map-loading .map-retry {pointer-events:auto;}
+.mini-orbit {display:block;width:30px;height:30px;border:2px solid #a5d7e32b;border-top-color:#a3f6de;border-radius:50%;animation:arrival-flight 1s linear infinite;}
+.map-load-error .mini-orbit {display:none}
+.map-controls [disabled] {opacity:.4;pointer-events:none;}
+@media(prefers-reduced-motion:reduce){.arrival-orbit,.arrival-track span,.mini-orbit{animation:none!important;}}

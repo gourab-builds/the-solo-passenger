@@ -1,0 +1,73 @@
+/* Seated Chino fan-style prototype: fixed, transparent and non-interactive. */
+#atlas-companion {
+  position: fixed;
+  z-index: 19;
+  top: clamp(76px, 8vh, 90px);
+  right: clamp(2px, 1vw, 15px);
+  width: clamp(92px, 9vw, 122px);
+  height: clamp(145px, 12vw, 165px);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 7px 8px #0006);
+}
+#atlas-companion svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#atlas-companion .ac-float {width:100%;height:100%;animation:ac-bob 5.8s ease-in-out infinite;}
+@keyframes ac-bob {0%,100% {transform:translateY(0)}50% {transform:translateY(-4px)}}
+#atlas-companion #ch-eyes-dizzy,
+#atlas-companion #ch-mouth-dizzy,
+#atlas-companion #ch-dizzy-orbit {display:none;}
+#atlas-companion.is-dizzy #ch-eyes-normal,
+#atlas-companion.is-dizzy #ch-mouth-normal {display:none;}
+#atlas-companion.is-dizzy #ch-eyes-dizzy,
+#atlas-companion.is-dizzy #ch-mouth-dizzy,
+#atlas-companion.is-dizzy #ch-dizzy-orbit {display:block;}
+#atlas-companion.is-dizzy #ac-head {
+  transform-origin:630px 504px;
+  transform-box:view-box;
+  animation:chino-wobble .55s ease-in-out infinite;
+}
+@keyframes chino-wobble {
+  0%,100% {transform:rotate(-6deg)}
+  50% {transform:rotate(6deg)}
+}
+#atlas-companion.is-dizzy #ch-dizzy-orbit {
+  animation:chino-orbit .8s ease-in-out infinite alternate;
+}
+@keyframes chino-orbit {from{opacity:.45}to{opacity:1}}
+.chino-bubble {
+  position:absolute;
+  right:calc(100% + 5px);
+  top:20px;
+  width:max-content;
+  max-width:208px;
+  padding:10px 13px;
+  border:1px solid #d3f1ff51;
+  border-radius:14px 14px 5px 14px;
+  background:linear-gradient(150deg,#d5ebff31,#526b9366),#14263cb0;
+  backdrop-filter:blur(18px) saturate(125%);
+  color:#f4fbff;
+  box-shadow:inset 0 1px 1px #fff3,0 8px 25px #0005;
+  opacity:0;
+  transform:translate(7px,5px) scale(.95);
+  transform-origin:right center;
+  transition:opacity .12s ease,transform .17s cubic-bezier(.2,.8,.2,1);
+}
+.chino-bubble.visible {opacity:1;transform:translate(0,0) scale(1);}
+.chino-bubble span {
+  display:block;font:700 10px system-ui,sans-serif;
+  letter-spacing:1.9px;color:#a8d8f4;margin-bottom:4px;
+}
+.chino-bubble p {font:600 14px/1.35 system-ui,sans-serif;margin:0;color:#f4fbff;overflow-wrap:break-word}
+@media (max-width:680px) {
+  #atlas-companion {top:140px;right:4px;width:65px;height:110px;opacity:.88;}
+  .chino-bubble {max-width:130px;padding:7px 9px;top:12px;}
+  .chino-bubble p {font-size:12px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #atlas-companion .ac-float,
+  #atlas-companion.is-dizzy #ac-head,
+  #atlas-companion.is-dizzy #ch-dizzy-orbit {animation:none;}
+  .chino-bubble {transition:none;}
+}
+
+@media(min-width:1100px){.hero>.tag{margin-right:78px}}

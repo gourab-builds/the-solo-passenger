@@ -1,0 +1,34 @@
+/* Contextual sci-fi cursors, inspired by the owner's cyan/gold reference.
+   Each PNG uses a deliberate hotspot; SVG and native alternatives are fallbacks. */
+@media (hover: hover) and (pointer: fine), (any-hover: hover) and (any-pointer: fine) {
+  :root {
+    --cursor-arrow: url("cursors/arrow.png") 4 3, url("cursors/arrow.svg") 4 3, auto;
+    --cursor-link: url("cursors/rocket.png") 3 3, url("cursors/rocket.svg") 3 3, pointer;
+    --cursor-nav: url("cursors/wing.png") 3 3, url("cursors/wing.svg") 3 3, pointer;
+    --cursor-action: url("cursors/sword.png") 4 3, url("cursors/sword.svg") 4 3, pointer;
+    --cursor-pressed: url("cursors/blade.png") 4 3, url("cursors/blade.svg") 4 3, pointer;
+    --cursor-target: url("cursors/target.png") 20 20, url("cursors/target.svg") 20 20, crosshair;
+    --cursor-location: url("cursors/location.png") 20 20, url("cursors/location.svg") 20 20, pointer;
+    --cursor-precision: url("cursors/precision.png") 20 20, url("cursors/precision.svg") 20 20, grab;
+    --cursor-grab: url("cursors/grab.png") 20 20, url("cursors/grab.svg") 20 20, grabbing;
+  }
+  html, body { cursor: var(--cursor-arrow); }
+  a, button, [role="button"], label[for], summary { cursor: var(--cursor-link); }
+  #liquid-nav, #liquid-nav button, .header .owner-toggle, .chapter-rail button,
+  .header .brand { cursor: var(--cursor-nav); }
+  .button.primary, button[type=submit] { cursor: var(--cursor-action); }
+  .button.primary:active, button[type=submit]:active { cursor: var(--cursor-pressed); }
+  .map-shell svg, .globe-frame canvas { cursor: var(--cursor-precision); }
+  .map-shell .country { cursor: var(--cursor-target); }
+  .map-shell .marker, .map-shell .marker * { cursor: var(--cursor-location); }
+  #liquid-nav[data-grabbing=true], #liquid-nav[data-grabbing=true] button,
+  .globe-frame canvas:active, .map-shell svg:active, .map-shell svg:active * {
+    cursor: var(--cursor-grab);
+  }
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+  textarea, [contenteditable=true] {cursor: text;}
+  select, input[type=checkbox], input[type=radio], input[type=color], input[type=range] {
+    cursor: var(--cursor-link);
+  }
+  button:disabled, .button:disabled { cursor: not-allowed; }
+}
