@@ -39,19 +39,25 @@ function startHorizon(){
  function resize(){const b=canvas.getBoundingClientRect();width=b.width;height=b.height;bitmapScale=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(width*bitmapScale));canvas.height=Math.max(1,Math.round(height*bitmapScale));paint()}
  const ro=new ResizeObserver(resize);ro.observe(canvas);resize();globeLowresPromise.then(()=>{if(active)paint()});
  const fullMapReady=()=>{if(active&&!globeFeatures)paint()};window.addEventListener('atlas:map-ready',fullMapReady);
- function frame(now){if(!active)return;if(running&&visible&&!dragging&&!document.getElementById('liquid-nav')?.matches('[data-grabbing],[data-settling]')&&now-last>50){if(last){rotation[0]+=Math.min(now-last,100)*.0045;rotation[0]%=360}last=now;paint()}else if(!running||!visible||dragging)last=0;request=requestAnimationFrame(frame)}
- request=requestAnimationFrame(frame);
- const io=new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting)},{threshold:.02});io.observe(canvas);
- canvas.addEventListener('pointerdown',e=>{dragging=true;lastPointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
+ const shouldAnimate=()=>active&&running&&visible&&!dragging&&!document.hidden;
+ function syncAnimation(){
+  if(!shouldAnimate()){if(request)cancelAnimationFrame(request);request=0;last=0;return}
+  if(!request)request=requestAnimationFrame(frame);
+ }
+ function frame(now){request=0;if(!shouldAnimate())return;if(!document.getElementById('liquid-nav')?.matches('[data-grabbing],[data-settling]')&&now-last>50){if(last){rotation[0]+=Math.min(now-last,100)*.0045;rotation[0]%=360}last=now;paint()}syncAnimation()}
+ syncAnimation();
+ const io=new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);syncAnimation()},{threshold:.02});io.observe(canvas);
+ document.addEventListener('visibilitychange',syncAnimation);
+ canvas.addEventListener('pointerdown',e=>{dragging=true;lastPointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);syncAnimation()});
  canvas.addEventListener('pointermove',e=>{if(!dragging||!lastPointer)return;rotation[0]+=(e.clientX-lastPointer[0])*.32;rotation[1]=Math.max(-65,Math.min(65,rotation[1]-(e.clientY-lastPointer[1])*.23));lastPointer=[e.clientX,e.clientY];paint()});
- const release=()=>{dragging=false;lastPointer=null;last=0};canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+ const release=()=>{dragging=false;lastPointer=null;last=0;syncAnimation()};canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
  canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();rotation[0]+=(e.key==='ArrowLeft'?-8:e.key==='ArrowRight'?8:0);rotation[1]=Math.max(-65,Math.min(65,rotation[1]+(e.key==='ArrowUp'?6:e.key==='ArrowDown'?-6:0)));paint()});
- toggle.addEventListener('click',()=>{running=!running;last=0;buttonState();paint()});
+ toggle.addEventListener('click',()=>{running=!running;last=0;buttonState();paint();syncAnimation()});
  let chapterIds=['horizon-section','atlas-section','journeys-section','social-section'];const chapters=chapterIds.map(id=>document.getElementById(id)).filter(Boolean),buttons=[...rail.querySelectorAll('button')];
  function onScroll(){const curr=chapters.reduce((acc,el,i)=>el.getBoundingClientRect().top<=innerHeight*.42?i:acc,0);buttons.forEach((b,i)=>b.classList.toggle('active',i===curr));let max=document.documentElement.scrollHeight-innerHeight,pct=Math.max(0,Math.min(100,max>0?window.scrollY/max*100:0));rail.querySelector('.rail-progress').style.height=pct+'%';rail.querySelector('small').textContent=Math.round(pct)+'%'}
  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
  const reveals=[...document.querySelectorAll('.reveal')];let revealObserver=null;
  if(!reduced){revealObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');revealObserver.unobserve(entry.target)}})},{threshold:.03,rootMargin:'0px 0px 20px 0px'});reveals.forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+25){el.classList.add('pending');revealObserver.observe(el)}})}
- globeCleanup=()=>{active=false;cancelAnimationFrame(request);ro.disconnect();io.disconnect();revealObserver?.disconnect();window.removeEventListener('scroll',onScroll);window.removeEventListener('atlas:map-ready',fullMapReady);reveals.forEach(el=>el.classList.remove('pending'))}
+ globeCleanup=()=>{active=false;cancelAnimationFrame(request);ro.disconnect();io.disconnect();revealObserver?.disconnect();window.removeEventListener('scroll',onScroll);document.removeEventListener('visibilitychange',syncAnimation);window.removeEventListener('atlas:map-ready',fullMapReady);reveals.forEach(el=>el.classList.remove('pending'))}
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-chapter]');if(b){e.preventDefault();scrollChapter(b.dataset.chapter)}});

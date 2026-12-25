@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const dir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist');
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const css=['style.css','studio.css','liquid.css','identity.css','clock.css','social.css','hover.css','floating-glass.css','companion.css','context-cursors.css','contact.css','responsive.css','intro.css','text-motion.css','loading.css','owner.css'];
+const css=['style.css','studio.css','liquid.css','identity.css','clock.css','social.css','hover.css','floating-glass.css','companion.css','context-cursors.css','contact.css','responsive.css','intro.css','text-motion.css','loading.css','owner.css','analytics.css'];
 const vendor=['d3.min.js','topojson.min.js'];
 const app=['india-boundary.js','studio.js','social.js','demo-journeys.js','cloud.js','contact.js','app.js','owner.js','liquid.js','smooth-scroll.js','clock.js','floating-glass.js','companion.js','responsive.js','intro.js','text-motion.js'];
 const content={

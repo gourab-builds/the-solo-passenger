@@ -29,3 +29,6 @@
 .map-load-error .mini-orbit {display:none}
 .map-controls [disabled] {opacity:.4;pointer-events:none;}
 @media(prefers-reduced-motion:reduce){.arrival-orbit,.arrival-track span,.mini-orbit{animation:none!important;}}
+
+/* The footer moves below the initial atlas when data renders; avoid painting a temporary footer position. */
+body:has(> #app > .arrival-loader) > footer.wrap { visibility:hidden; }

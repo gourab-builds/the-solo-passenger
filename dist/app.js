@@ -81,12 +81,6 @@ function mountMap(route,force=false){
  mapObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))load()},{rootMargin:'450px 0px',threshold:0});
  mapObserver.observe(shell);
 }
-function prefetchMapAfterPaint(){
- const idle=()=>ensureMapData().catch(()=>{});
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if('requestIdleCallback' in window)requestIdleCallback(idle,{timeout:1200});else setTimeout(idle,350);
- }));
-}
 
 function drawMap(route){const svg=d3.select('#world-map');svg.selectAll('*').remove();mapSvg=svg;if(!staticMapProjection){staticMapProjection=d3.geoNaturalEarth1().fitExtent([[16,15],[944,454]],{type:'FeatureCollection',features:features.filter(f=>String(f.id)!=='010')});staticMapPath=d3.geoPath(staticMapProjection);staticMapGraticule=staticMapPath(d3.geoGraticule10());features.forEach(f=>staticMapCountryPaths.set(f,staticMapPath(f)))}const p=staticMapProjection,path=staticMapPath,group=svg.append('g'),cnt=counts(),actual=actualCounts();group.append('path').attr('d',staticMapGraticule).attr('fill','none').attr('stroke','#45617b').attr('stroke-width',.45);group.selectAll('.country').data(features).join('path').attr('class',f=>'country '+(String(f.id)===selectedCountry?'selected-country':'')).attr('d',f=>staticMapCountryPaths.get(f)).attr('fill',f=>actual[String(f.id)]?data.colour:cnt[String(f.id)]?demoMapColor:'#3e596e').on('click',(e,f)=>{e.stopPropagation();if(f.id&&byId.has(String(f.id))){selectedCountry=String(f.id);if(route){navigate('atlas');scrollChapter('atlas-section')}else{updateCountry()}}}).append('title').text(f=>f.properties.name+(cnt[String(f.id)]?' · '+visitCountLabel(actual[String(f.id)]||0,cnt[String(f.id)]-(actual[String(f.id)]||0)):''));
 const mapped=new Set(features.map(f=>String(f.id)));countries.filter(c=>c.latlng?.length===2&&(!mapped.has(c.id)||['336','492','674','438','520','702','462','020','584','585','296','798'].includes(c.id))).forEach(c=>{let xy=p([c.latlng[1],c.latlng[0]]);if(!xy)return;group.append('circle').attr('cx',xy[0]).attr('cy',xy[1]).attr('r',cnt[c.id]?3.5:2.0).attr('fill',actual[c.id]?data.colour:cnt[c.id]?demoMapColor:'#688094').attr('stroke','#9ac8d1').attr('class','marker').on('click',e=>{e.stopPropagation();selectedCountry=c.id;if(route){navigate('atlas');scrollChapter('atlas-section')}else updateCountry()}).append('title').text(c.name)});
@@ -116,7 +110,7 @@ async function initialiseAtlas(){
   byId=new Map(countries.map(c=>[c.id,c]));
   if(ownerRoute()){currentView='admin';render();}
   else{currentView=['atlas','trips','visits'].includes(location.hash.slice(1))?location.hash.slice(1):'atlas';try{await readPublished();data=copyData(publishedData);if(!atlasCloud.enabled)document.querySelector('.demo-strip').textContent='SETUP REQUIRED · Connect your database using the deployment guide.';}catch(e){data=copyData(seed);document.querySelector('.demo-strip').textContent='Travel records are temporarily unavailable. Please return later.';}render();}
-  prefetchMapAfterPaint();
+  // The map observer fetches detailed geometry as the visitor approaches it.
  }catch(err){
   $('#app').innerHTML='<div class="panel empty">The atlas could not be loaded. <button class="button" id="atlas-retry">Try again</button></div>';
   $('#atlas-retry').addEventListener('click',initialiseAtlas,{once:true});console.error(err);

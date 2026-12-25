@@ -1,0 +1,84 @@
+name: Build and website quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build and test
+        run: |
+          npm run build
+          npm test
+      - name: Prepare allowlisted public preview
+        run: |
+          stage=$(npm run --silent prepare:deploy)
+          echo "PREVIEW_DIR=$stage" >> "$GITHUB_ENV"
+      - name: Lighthouse mobile report (local preview, advisory)
+        continue-on-error: true
+        run: |
+          mkdir -p quality-reports
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory "$PREVIEW_DIR" >/tmp/quality-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8080/; then break; fi
+            sleep 1
+          done
+          npx --yes lighthouse@13.9.1 http://127.0.0.1:8080/ \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --only-categories="performance,accessibility,best-practices,seo" \
+            --output=json --output=html --output-path=quality-reports/lighthouse --quiet
+      - name: Summarize Lighthouse results
+        if: always()
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import fs from 'node:fs';
+          const file = 'quality-reports/lighthouse.report.json';
+          console.log('## Mobile Lighthouse (advisory)');
+          console.log('Audits the clean, local static preview; database settings and licensed local artwork are intentionally absent. This is not a production or visitor-data audit.');
+          if (!fs.existsSync(file)) {
+            console.log('Report unavailable; review the Lighthouse step logs.');
+          } else {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            console.log('| Category | Score |');
+            console.log('| --- | ---: |');
+            for (const [name, category] of Object.entries(report.categories || {})) {
+              console.log('| ' + name + ' | ' + (category.score == null ? 'N/A' : Math.round(category.score * 100) + '/100') + ' |');
+            }
+            for (const name of ['largest-contentful-paint', 'total-blocking-time', 'cumulative-layout-shift']) {
+              const audit = report.audits?.[name];
+              if (audit?.displayValue) console.log('- ' + audit.title + ': ' + audit.displayValue);
+            }
+          }
+          JS
+      - name: Keep quality reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-lighthouse
+          path: quality-reports/
+          retention-days: 7
+          if-no-files-found: ignore
