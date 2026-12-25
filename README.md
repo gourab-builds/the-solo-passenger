@@ -107,6 +107,15 @@ npx wrangler@4 pages deploy "$DEPLOY_DIR" --project-name YOUR_PROJECT_NAME --bra
 
 The staging step creates a fresh ignored deployment directory containing only approved runtime assets, rejects unexpected configuration fields and scans textual assets for common credential formats. Do not upload the entire editable source directory.
 
+**Optional IndexNow discovery:** Site owners can keep a 32-character lowercase hexadecimal key (with no newline) in the ignored file `.local/indexnow-key`. Generate one locally only if you do not already have one:
+
+```sh
+mkdir -p .local
+(umask 077; set -C; node -e "process.stdout.write(require('node:crypto').randomBytes(16).toString('hex'))" > .local/indexnow-key)
+```
+
+The staging command generates the corresponding root UTF-8 ownership proof only in the ignored deployment directory. Clean clones and CI do not need the key. Keep the key and its proof URL out of GitHub and public documentation. See the [official IndexNow protocol](https://www.indexnow.org/documentation) for ownership verification and submission of changed public URLs.
+
 See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for the full database, authentication, hosting, Turnstile and email setup.
 
 ### Security and privacy

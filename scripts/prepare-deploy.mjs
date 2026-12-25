@@ -37,6 +37,16 @@ export function prepareDeployment(projectRoot=root){
    if(!fs.lstatSync(file).isFile()||!fs.realpathSync(file).startsWith(realDist+path.sep))throw Error('Unsafe static asset: '+f);
    return file;
  };
+ // Optional owner-managed IndexNow key lives outside version control.
+ // Generate the protocol's exact public proof in the deployment only.
+ const indexNowPath=path.join(local,'indexnow-key');
+ let indexNowProof=null;
+ try {
+   const stat=fs.lstatSync(indexNowPath);
+   if(!stat.isFile()||stat.isSymbolicLink())throw Error('Unsafe local IndexNow ownership proof.');
+   indexNowProof=fs.readFileSync(indexNowPath,'utf8');
+   if(!/^[a-f0-9]{32}$/.test(indexNowProof)||indexNowProof.length!==32)throw Error('Invalid local IndexNow ownership proof.');
+ } catch(err) { if(err.code!=='ENOENT')throw err; }
  const config=publicConfig(fs.readFileSync(sourceFile('site-config.js'),'utf8'));
  const html=fs.readFileSync(sourceFile('index.html'),'utf8');
  const bundles=[...new Set(html.match(/(?:site\.bundle-[a-f0-9]{12}\.css|(?:app|vendor)\.bundle-[a-f0-9]{12}\.js)/g)||[])];
@@ -51,6 +61,7 @@ export function prepareDeployment(projectRoot=root){
      }
      fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(src,dest);
    }
+   if(indexNowProof)fs.writeFileSync(path.join(output,indexNowProof+'.txt'),indexNowProof,{encoding:'utf8',flag:'wx'});
    fs.writeFileSync(path.join(output,'site-config.js'),'window.ATLAS_CONFIG = Object.freeze('+JSON.stringify(config)+');\n');
    return output;
  }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}

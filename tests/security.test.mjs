@@ -36,6 +36,22 @@ test('deployment allowlist omits source, unknown private files, and stale bundle
   fs.writeFileSync(path.join(dist,'site-config.js'),conf("supabaseUrl:'',supabasePublishableKey:'',contactEnabled:false,licensedArtwork:false"));
   const staged=prepareDeployment(root);
   for(const file of [...paths,...bundles,'site-config.js'])assert(fs.existsSync(path.join(staged,file)),file);
+  const dummyKey='0123456789abcdef'.repeat(2), dummyFile=dummyKey+'.txt';
+  // Clean clones / CI build without an owner-local IndexNow key.
+  assert(!fs.existsSync(path.join(staged,dummyFile)));
+  const keyPath=path.join(root,'.local','indexnow-key');
+  fs.writeFileSync(keyPath,dummyKey);
+  const indexed=prepareDeployment(root);
+  assert.equal(fs.readFileSync(path.join(indexed,dummyFile),'utf8'),dummyKey);
+  assert(!fs.existsSync(path.join(indexed,'indexnow-key')));
+  for(const invalid of ['wrong-key',dummyKey+'\n','../'+dummyKey]){
+    fs.writeFileSync(keyPath,invalid);
+    assert.throws(()=>prepareDeployment(root),/Invalid local IndexNow ownership proof/);
+  }
+  fs.unlinkSync(keyPath);
+  fs.symlinkSync(path.join(dist,'site-config.js'),keyPath);
+  assert.throws(()=>prepareDeployment(root),/Unsafe local IndexNow ownership proof/);
+  fs.unlinkSync(keyPath);
   for(const file of ['private-reference/backup.json','site-config.example.js','app.js','app.bundle-000000000000.js','.env'])assert(!fs.existsSync(path.join(staged,file)),file);
   fs.writeFileSync(path.join(dist,bundles[1]),'sb_secret_'+ 'a'.repeat(30));
   assert.throws(()=>prepareDeployment(root),/Possible credential/);
