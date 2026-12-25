@@ -1,4 +1,16 @@
+<div align="center">
+
 # The Solo Passenger
+
+**Your journeys, beautifully mapped.**
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-Launch-008c8c?style=for-the-badge)](https://the-solo-passenger.pages.dev/)
+[![Project](https://img.shields.io/badge/Project-Travel%20Atlas-17242d?style=for-the-badge)](https://github.com/gourab-builds/the-solo-passenger)
+[![Source](https://img.shields.io/badge/Source-GitHub-24292e?style=for-the-badge&logo=github)](https://github.com/gourab-builds/the-solo-passenger)
+
+[**Open live website**](https://the-solo-passenger.pages.dev/) · [Download ZIP](https://github.com/gourab-builds/the-solo-passenger/archive/refs/heads/main.zip) · [Quick start](#local-development) · [Features](#features)
+
+</div>
 
 **An interactive travel atlas and personal journey portfolio.**
 
@@ -62,6 +74,20 @@ tests/                   Data authorization, contact and itinerary regression te
 Generated bundles, local configuration, dependency folders, private database backups and reference artwork are intentionally excluded from this repository.
 
 ## Local development
+
+### Get the project
+
+**Download ZIP:** visit the [repository](https://github.com/gourab-builds/the-solo-passenger), choose **Code → Download ZIP** (or use the [direct download](https://github.com/gourab-builds/the-solo-passenger/archive/refs/heads/main.zip)), then extract the archive and open the project folder in VS Code or a terminal.
+
+**Clone using Git:**
+
+```bash
+git clone https://github.com/gourab-builds/the-solo-passenger.git
+cd the-solo-passenger
+```
+
+Follow the requirements and startup commands below.
+
 
 **Prerequisites:** Node.js 22 or newer and npm.
 
