@@ -18,6 +18,7 @@ test('public metadata agrees with the canonical HTTPS homepage', () => {
 test('sitemap contains only canonical public pages and robots advertises it', () => {
   const xml = read('sitemap.xml');
   assert.deepEqual([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]), [root]);
+  assert.match(xml, /<lastmod>2026-12-25<\/lastmod>/);
   assert.match(xml, /xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
   const robots = read('robots.txt');
   assert.match(robots, /^User-agent: \*$/m);
@@ -31,7 +32,24 @@ test('owner shell has exactly one noindex directive and no public canonical or v
   assert.match(owner, /<title>Owner access \| The Solo Passenger<\/title>/i);
   assert.equal((owner.match(/name="robots"/gi)||[]).length,1);
   assert.match(owner, /<meta name="robots" content="noindex,nofollow">/i);
-  assert.doesNotMatch(owner, /rel="canonical"|name="description"|property="og:|name="twitter:|google-site-verification|msvalidate\.01/i);
+  assert.doesNotMatch(owner, /application\/ld\+json|rel="canonical"|name="description"|property="og:|name="twitter:|google-site-verification|msvalidate\.01/i);
   assert.match(read('_headers'), /\/admin\*\s+[\s\S]*?X-Robots-Tag: noindex, nofollow/);
   assert.match(read('404.html'), /name="robots" content="noindex/i);
+});
+
+test('public structured data describes only the real website and its publisher', () => {
+  const html = read('index.html');
+  const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert(raw, 'WebSite JSON-LD should be present');
+  const schema = JSON.parse(raw[1]);
+  assert.equal(schema['@context'], 'https://schema.org');
+  assert.equal(schema['@type'], 'WebSite');
+  assert.equal(schema.url, root);
+  assert.equal(schema.publisher['@type'], 'Person');
+  assert.equal(schema.publisher.name, 'Gourab Dandapat');
+  assert.deepEqual(schema.publisher.sameAs, ['https://github.com/gourab-builds','https://www.youtube.com/@thesolopassengervlogs']);
+  assert.doesNotMatch(raw[1], /AggregateRating|Review|FAQPage|SearchAction/);
+  assert.match(html, /<noscript>[\s\S]*?Recorded visits are distinguished from examples[\s\S]*?<\/noscript>/);
+  const owner = ownerPageHtml(html);
+  assert.doesNotMatch(owner, /application\/ld\+json|public-fallback:start|structured-data:start/);
 });
