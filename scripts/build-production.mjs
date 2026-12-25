@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
+import {ownerPageHtml} from './seo.mjs';
 import {spawnSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dir=path.join(root,'dist');
@@ -14,5 +15,5 @@ const pre='<script defer src="/site-config.js"></script><script defer src="/supa
 html=html.replace(/<script defer src="\/site-config\.js"><\/script><script defer src="\/supabase-client\.js"><\/script>/,'');
 html=html.replace('<!-- bundled-assets:start -->','<!-- bundled-assets:start -->'+pre);
 fs.writeFileSync(path.join(dir,'index.html'),html);
-fs.writeFileSync(path.join(dir,'admin.html'),html.replace('<title>','<meta name="robots" content="noindex,nofollow"><title>'));
+fs.writeFileSync(path.join(dir,'admin.html'),ownerPageHtml(html));
 console.log('Production static assets built.');

@@ -26,7 +26,7 @@ test('deployment allowlist omits source, unknown private files, and stale bundle
  try{
   const dist=path.join(root,'dist');fs.mkdirSync(dist);
   // Minimal generated fixture has the required runtime asset paths.
-  const paths=['_headers','_redirects','_routes.json','index.html','admin.html','404.html','robots.txt','supabase-client.js','favicon.ico','favicon.svg','favicon-64.png','apple-touch-icon.png','india-flag.svg','countries.json','world-110.json','world.json','india-110.json','india-50.json',...['arrow','blade','grab','location','precision','rocket','sword','target','wing'].flatMap(n=>['png','svg'].map(ext=>'cursors/'+n+'.'+ext)),...['d3','topojson-client','world-atlas','world-countries'].map(n=>'licenses/'+n+'.txt')];
+  const paths=['_headers','_redirects','_routes.json','index.html','admin.html','404.html','robots.txt','sitemap.xml','llms.txt','supabase-client.js','favicon.ico','favicon.svg','favicon-64.png','apple-touch-icon.png','india-flag.svg','countries.json','world-110.json','world.json','india-110.json','india-50.json',...['arrow','blade','grab','location','precision','rocket','sword','target','wing'].flatMap(n=>['png','svg'].map(ext=>'cursors/'+n+'.'+ext)),...['d3','topojson-client','world-atlas','world-countries'].map(n=>'licenses/'+n+'.txt')];
   // The fixture references synthetic hashed bundles, so the test does not
   // require the build to run or rely on any private local files.
   const bundles=['site.bundle-123456789abc.css','app.bundle-123456789abc.js','vendor.bundle-123456789abc.js'];

@@ -1,0 +1,8 @@
+# The Solo Passenger
+
+> Gourab Dandapat’s interactive personal travel atlas. Explore maps, journeys, passport entries and example itineraries. Travel records are shared manually, not tracked by live GPS.
+
+## Public resources
+
+- [Travel atlas](https://the-solo-passenger.pages.dev/): The public web app, with navigation to journeys and passport entries. Example itineraries are separate from actual travel records; do not infer that a destination was visited merely because it appears in the atlas.
+- [Project repository](https://github.com/gourab-builds/the-solo-passenger): Source and documentation.

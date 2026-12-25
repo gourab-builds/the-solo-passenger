@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const fixed=['_headers','_redirects','_routes.json','index.html','admin.html','404.html','robots.txt',
+const fixed=['_headers','_redirects','_routes.json','index.html','admin.html','404.html','robots.txt','sitemap.xml','llms.txt',
  'supabase-client.js','favicon.ico','favicon.svg','favicon-64.png','apple-touch-icon.png','india-flag.svg',
  'countries.json','world-110.json','world.json','india-110.json','india-50.json',
  ...['arrow','blade','grab','location','precision','rocket','sword','target','wing'].flatMap(n=>['png','svg'].map(ext=>'cursors/'+n+'.'+ext)),
@@ -46,7 +46,7 @@ export function prepareDeployment(projectRoot=root){
  try{
    for(const f of files){
      const src=sourceFile(f), dest=path.join(output,f);
-     if(/\.(?:js|css|html|json|svg|txt)$/.test(f)||f.startsWith('_')){
+     if(/\.(?:js|css|html|json|svg|txt|xml)$/.test(f)||f.startsWith('_')){
        if(secretPattern.test(fs.readFileSync(src,'utf8')))throw Error('Possible credential in public asset: '+f);
      }
      fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(src,dest);
