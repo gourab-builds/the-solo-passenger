@@ -12,6 +12,10 @@
 
 </div>
 
+![The Solo Passenger interactive travel atlas](docs/readme-live-preview.png)
+
+*Live website preview.*
+
 **An interactive travel atlas and personal journey portfolio.**
 
 The Solo Passenger brings trip routes, destination histories and travel statistics into one responsive map-based experience. A public atlas invites visitors to explore routes, while an authenticated owner workspace controls which travel records and location details are published.
